@@ -75,7 +75,7 @@ public class HerokuApplication {
       return "error";
     }
   }
-
+//added to create a random string
   private String getRandomString() {
     int length = 10;
     String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
