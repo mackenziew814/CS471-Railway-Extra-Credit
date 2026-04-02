@@ -81,16 +81,21 @@ public class HerokuApplication {
   }
 
   @RequestMapping("/testerror")
-  String testerror() {
+  String testerror(Map<String, Object> model) {
     try {
       throw new RuntimeException("Test error for Honeybadger demo!");
     } catch (RuntimeException e) {
       // Report to Honeybadger via HTTP API
       try {
         String apiKey = System.getenv("HONEYBADGER_API_KEY");
-        String payload = "{\"notifier\":{\"name\":\"Java\",\"version\":\"1.0\"},"
-                + "\"error\":{\"class\":\"RuntimeException\","
-                + "\"message\":\"" + e.getMessage() + "\"}}";
+        String payload = "{"
+                + "\"notifier\":{\"name\":\"heroku-java\",\"url\":\"https://github.com\",\"version\":\"1.0\"},"
+                + "\"error\":{"
+                + "\"class\":\"RuntimeException\","
+                + "\"message\":\"" + e.getMessage() + "\","
+                + "\"backtrace\":[{\"file\":\"HerokuApplication.java\",\"number\":1,\"method\":\"testerror\"}]"
+                + "}"
+                + "}";
         java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
                 new java.net.URL("https://api.honeybadger.io/v1/notices").openConnection();
         conn.setRequestMethod("POST");
@@ -99,9 +104,12 @@ public class HerokuApplication {
         conn.setRequestProperty("Accept", "application/json");
         conn.setDoOutput(true);
         conn.getOutputStream().write(payload.getBytes());
-        conn.getResponseCode();
-      } catch (Exception ignored) {}
-      throw e;
+        int responseCode = conn.getResponseCode();
+        model.put("message", "Error reported to Honeybadger! Response code: " + responseCode);
+      } catch (Exception ex) {
+        model.put("message", "Failed to report: " + ex.getMessage());
+      }
+      return "error";
     }
   }
 
