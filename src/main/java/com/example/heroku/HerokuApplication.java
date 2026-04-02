@@ -36,8 +36,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Map;
-import io.honeybadger.reporter.HoneybadgerReporter;
-import io.honeybadger.reporter.NoticeReporter;
 
 @Controller
 @SpringBootApplication
@@ -87,8 +85,22 @@ public class HerokuApplication {
     try {
       throw new RuntimeException("Test error for Honeybadger demo!");
     } catch (RuntimeException e) {
-      NoticeReporter reporter = new HoneybadgerReporter();
-      reporter.reportError(e);
+      // Report to Honeybadger via HTTP API
+      try {
+        String apiKey = System.getenv("HONEYBADGER_API_KEY");
+        String payload = "{\"notifier\":{\"name\":\"Java\",\"version\":\"1.0\"},"
+                + "\"error\":{\"class\":\"RuntimeException\","
+                + "\"message\":\"" + e.getMessage() + "\"}}";
+        java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
+                new java.net.URL("https://api.honeybadger.io/v1/notices").openConnection();
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("X-API-Key", apiKey);
+        conn.setRequestProperty("Content-Type", "application/json");
+        conn.setRequestProperty("Accept", "application/json");
+        conn.setDoOutput(true);
+        conn.getOutputStream().write(payload.getBytes());
+        conn.getResponseCode();
+      } catch (Exception ignored) {}
       throw e;
     }
   }
