@@ -36,6 +36,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Map;
+import io.honeybadger.reporter.HoneybadgerReporter;
+import io.honeybadger.reporter.NoticeReporter;
 
 @Controller
 @SpringBootApplication
@@ -82,7 +84,13 @@ public class HerokuApplication {
 
   @RequestMapping("/testerror")
   String testerror() {
-    throw new RuntimeException("Test error for Honeybadger demo!");
+    try {
+      throw new RuntimeException("Test error for Honeybadger demo!");
+    } catch (RuntimeException e) {
+      NoticeReporter reporter = new HoneybadgerReporter();
+      reporter.reportError(e);
+      throw e;
+    }
   }
 
 //added to create a random string
