@@ -79,6 +79,12 @@ public class HerokuApplication {
       return "error";
     }
   }
+
+  @RequestMapping("/testerror")
+  String testerror() {
+    throw new RuntimeException("Test error for Honeybadger demo!");
+  }
+
 //added to create a random string
   private String getRandomString() {
     int length = 10;
@@ -119,6 +125,5 @@ public class HerokuApplication {
       model.put("message", e.getMessage());
       return "error";
     }
-  }
 
-}
+}}
