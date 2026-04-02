@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'dbinput')}">
+
+<body>
+
+<div class="container">
+    <h1>Add a Record</h1>
+    <form action="/dbinput" method="post">
+        <input type="text" name="userString" placeholder="Enter string here" maxlength="30" required />
+        <button type="submit">Submit</button>
+    </form>
+    <p th:if="${message}" th:text="${message}"></p>
+    <br/>
+    <a href="/db">View all records</a>
+</div>
+
+</body>
+</html>

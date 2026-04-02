@@ -25,6 +25,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.sql.DataSource;
 import java.security.SecureRandom;
@@ -97,6 +99,25 @@ public class HerokuApplication {
       HikariConfig config = new HikariConfig();
       config.setJdbcUrl(dbUrl);
       return new HikariDataSource(config);
+    }
+  }
+
+  @RequestMapping(value = "/dbinput", method = RequestMethod.GET)
+  String dbinputForm() {
+    return "dbinput";
+  }
+
+  @RequestMapping(value = "/dbinput", method = RequestMethod.POST)
+  String dbinputSubmit(@RequestParam("userString") String userString, Map<String, Object> model) {
+    try (Connection connection = dataSource.getConnection()) {
+      Statement stmt = connection.createStatement();
+      stmt.executeUpdate("CREATE TABLE IF NOT EXISTS table_timestamp_and_random_string (tick timestamp, random_string varchar(30))");
+      stmt.executeUpdate("INSERT INTO table_timestamp_and_random_string VALUES (now(), '" + userString + "')");
+      model.put("message", "Saved: " + userString);
+      return "dbinput";
+    } catch (Exception e) {
+      model.put("message", e.getMessage());
+      return "error";
     }
   }
 
